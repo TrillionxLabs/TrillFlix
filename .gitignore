@@ -1,0 +1,47 @@
+# TrillFlix — Local Personal Data & Secrets (NEVER commit to public repo)
+settings.json
+watchlist.json
+taste.md
+profiles/
+backups/
+
+# Private workspace design studio / raw concepts & legacy bootstrap scripts
+assets/
+Netflix LLM Recommender.pdf
+seed.mjs
+scout.mjs
+LAUNCH_KIT.md
+POLISH_ROADMAP.md
+PUBLIC_REPO_WORKFLOW.md
+TRILLFLIX_TRIVIA_ROADMAP.md
+
+# Local repomix packs (may be large; never part of the public repo)
+repomix-output.*
+*repomix*
+
+# OS & Temp / Atomic write artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.log
+.env
+.env.*
+node_modules/
+
+# Launcher runtime
+.trillflix.pid
+.trillflix.log
+.trillflix.port
+
+# Release checksums are generated at tag time and published with the GitHub Release
+SHA256SUMS.txt
+
+# Local README drafts kept while the public README was reviewed
+README.previous.md
+README.previous*.md
+trillflix_readme.md
+
+# Local MCP snippets if you paste keys into a private copy
+mcp.local.json
+*.local.json

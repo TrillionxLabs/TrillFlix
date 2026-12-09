@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrillFlix — Curated Watchlist by TrillionxLabs</title>
+  <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body data-theme="netflix">
+  <!-- FULL-BLEED STICKY TOPBAR (EDGE-TO-EDGE FILL, INSET DIVIDER) -->
+  <header class="topbar-shell" id="topbarShell">
+    <div class="topbar">
+      <div class="brand-cluster">
+        <button class="brand-mark" id="brandHomeBtn" title="TrillFlix — For You">
+          <span class="brand-emblem is-unboxed" id="brandEmblem" aria-hidden="true">
+            <!-- Popcorn tub -->
+            <svg class="brand-popcorn-svg hidden" data-brand-icon="popcorn" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+              <g class="pop-kernel pop-k1"><circle cx="8.2" cy="7.8" r="2.15"/></g>
+              <g class="pop-kernel pop-k2"><circle cx="12" cy="6.1" r="2.35"/></g>
+              <g class="pop-kernel pop-k3"><circle cx="15.8" cy="7.8" r="2.15"/></g>
+              <path d="M5.4 10h13.2l-1.55 10.1a1.6 1.6 0 0 1-1.6 1.4H8.55a1.6 1.6 0 0 1-1.6-1.4L5.4 10z" fill="var(--bg)" fill-opacity="0.55"/>
+              <line x1="9.3" y1="10.2" x2="10.05" y2="21.3" stroke-width="1.2" opacity="0.55"/>
+              <line x1="14.7" y1="10.2" x2="13.95" y2="21.3" stroke-width="1.2" opacity="0.55"/>
+            </svg>
+            <!-- Slushee cup (default header icon) -->
+            <svg class="brand-slushee-svg" data-brand-icon="slushee" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+              <g class="slush-straw">
+                <line x1="12.2" y1="13.5" x2="15.1" y2="2.6" stroke-width="1.6"/>
+                <line x1="15.1" y1="2.6" x2="17.6" y2="2.1" stroke-width="1.5"/>
+              </g>
+              <!-- Bubble Dome Lid -->
+              <path d="M6.4 10.6a5.6 5.2 0 0 1 11.2 0" fill="var(--accent-soft)"/>
+              <line x1="5.4" y1="10.6" x2="18.6" y2="10.6" stroke-width="1.5"/>
+              <!-- Slushee Cup Body -->
+              <path d="M6.6 10.6h10.8l-1.35 9.6a1.55 1.55 0 0 1-1.54 1.35H9.49a1.55 1.55 0 0 1-1.54-1.35L6.6 10.6z" fill="var(--bg)" fill-opacity="0.55"/>
+              <!-- Chill Ice / Slush Wave -->
+              <path d="M7.6 14.5c1.5-.8 2.9.8 4.4 0s2.9.8 4.4 0" stroke-width="1.15" opacity="0.6"/>
+            </svg>
+          </span>
+          <span class="brand-word">
+            <span class="brand-title">TRILL<em>Flix</em></span>
+          </span>
+        </button>
+
+        <div class="stat-pills" id="libraryStats">
+          <button class="stat-pill" data-stat-nav="watchlist"><span class="stat-num" id="statWatchlist">0</span><span class="stat-lbl">Watchlist</span></button>
+          <button class="stat-pill" data-stat-nav="seen"><span class="stat-num" id="statSeen">0</span><span class="stat-lbl">Seen</span></button>
+          <button class="stat-pill copilot-header-pill hidden" id="headerCopilotPill" title="Active AI Co-Pilot — click to inspect or disarm">
+            <svg class="gemini-ico" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2c.7 5.2 4.8 9.3 10 10-5.2.7-9.3 4.8-10 10-.7-5.2-4.8-9.3-10-10 5.2-.7 9.3-4.8 10-10z"/></svg>
+            <span class="copilot-header-title" id="headerCopilotTitle">Co-Pilot</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CENTER WHO'S WATCHING PROFILE (CLEAN, LOCKED DEAD-CENTER) -->
+      <div class="profile-anchor">
+        <button class="profile-pill" id="profilePillBtn" title="Switch or edit profile">
+          <span class="profile-avatar" id="profilePillAvatar"></span>
+          <span class="profile-name" id="profilePillName">Viewer</span>
+          <span class="profile-caret">▾</span>
+        </button>
+        <div class="profile-menu hidden" id="profileMenu"></div>
+      </div>
+
+      <div class="topbar-right">
+        <nav class="nav-tabs" role="tablist">
+          <button class="nav-tab active" data-view="feed"><span class="nav-count" id="feedBadge">0</span> For You</button>
+          <button class="nav-tab" data-view="library">Library</button>
+          <button class="nav-tab" data-view="new">Newly Added</button>
+          <button class="nav-tab" data-view="tracker" id="trackerNavBtn"><span class="nav-count" id="trackerBadge">0</span> Tracker<span class="tracker-notif-diamond hidden" id="trackerNotifBar">◆</span></button>
+          <button class="nav-tab" data-view="search"><svg class="nav-ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"></circle><line x1="20" y1="20" x2="16.4" y2="16.4"></line></svg>Search</button>
+        </nav>
+
+        <button class="gear-btn" id="openSettingsBtn" title="Settings &amp; API Keys" aria-label="Settings">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span class="gear-dot hidden" id="gearNotifDot"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="app">
+    <!-- FOR YOU — 3-COLUMN SWIMLANE -->
+    <main id="view-feed" class="view active">
+      <section class="feed-header">
+        <div class="status-pills" id="feedCategoryPills"></div>
+      </section>
+
+      <div class="feed-stage">
+        <aside class="swimlane swimlane-left" id="lensRailLeft" aria-label="TrillFlix Score Lenses">
+          <button class="rail-jump rail-jump-top" id="jumpTopBtn" title="Jump to top">
+            <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 11 13 3 23 11"></polyline></svg>
+          </button>
+          <div class="rail-kicker" id="railFocusTitle">In Focus</div>
+          <div class="rail-rows" id="railLabels"></div>
+          <button class="rail-jump rail-jump-bottom" id="jumpBottomBtn" title="Jump to bottom / Mix More">
+            <svg width="26" height="14" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 3 13 11 23 3"></polyline></svg>
+          </button>
+        </aside>
+
+        <section class="feed-column">
+          <div class="feed-stream" id="feedStream"></div>
+          <div class="feed-footer" id="feedFooter">
+            <div class="feed-footer-kicker">End of Feed · Keep Exploring</div>
+            <h3 class="feed-footer-title">Mix up a fresh batch</h3>
+            <p class="helper-note">Pulls new, unseen, verified picks scored by TrillFlix.</p>
+            <div class="feed-footer-actions" id="feedFooterActions"></div>
+          </div>
+        </section>
+
+        <aside class="swimlane swimlane-right" id="lensRailRight" aria-label="TrillFlix Score Bars">
+          <div class="rail-kicker rail-score" id="railFocusScore">T-Score —</div>
+          <div class="rail-rows" id="railBars"></div>
+        </aside>
+      </div>
+
+      <div class="empty-state hidden" id="feedEmpty">You've cleared every recommendation in this category!</div>
+    </main>
+
+    <!-- LIBRARY VIEW -->
+    <main id="view-library" class="view">
+      <section class="controls">
+        <div class="controls-row">
+          <div class="status-pills" id="statusPills">
+            <button class="pill active" data-status="queue">Watchlist <span class="count" data-count="queue">0</span></button>
+            <button class="pill" data-status="watching">Watching <span class="count" data-count="watching">0</span></button>
+            <button class="pill" data-status="seen">Seen <span class="count" data-count="seen">0</span></button>
+            <button class="pill" data-status="dropped">Dropped <span class="count" data-count="dropped">0</span></button>
+            <button class="pill" data-status="all">All <span class="count" data-count="all">0</span></button>
+          </div>
+
+          <div class="search-sort">
+            <input id="librarySearch" type="search" placeholder="Filter titles, actors, creators..." autocomplete="off" />
+            <div class="filter-popover-anchor">
+              <button class="btn-ghost" id="filterMatrixBtn" type="button">Filter ▾</button>
+              <div class="filter-matrix-popover hidden" id="filterMatrixPopover"></div>
+            </div>
+            <select id="platformFilter" aria-label="Platform filter">
+              <option value="all">All Platforms</option>
+              <option value="Netflix">Netflix</option>
+              <option value="HBO Max">HBO Max</option>
+              <option value="Amazon Prime Video">Prime Video</option>
+              <option value="Hulu">Hulu</option>
+              <option value="Crunchyroll">Crunchyroll</option>
+              <option value="free">Free / Ads</option>
+            </select>
+            <select id="sortBy" aria-label="Sort by">
+              <option value="trillion">TrillFlix Score</option>
+              <option value="imdb">IMDb Rating</option>
+              <option value="myrating">My Rating</option>
+              <option value="episodes">Longest Series</option>
+              <option value="year">Newest Year</option>
+              <option value="added">Recently Added</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Only renders active selected filter chips + Clear button (clean, zero clutter!) -->
+        <div class="active-filters-bar hidden" id="activeFiltersBar"></div>
+      </section>
+
+      <section class="poster-grid" id="libraryGrid"></section>
+      <div id="libraryMoreWrap" class="hidden" style="text-align:center;margin-top:22px;">
+        <button type="button" class="btn-ghost" id="libraryMoreBtn">Show More</button>
+      </div>
+      <div class="empty-state hidden" id="libraryEmpty">No titles match these filters.</div>
+    </main>
+
+    <!-- NEWLY ADDED VIEW -->
+    <main id="view-new" class="view">
+      <section class="controls">
+        <div class="controls-row">
+          <div class="status-pills" id="newProviderPills">
+            <button class="pill active" data-provider="netflix">Netflix</button>
+            <button class="pill" data-provider="all">All Platforms</button>
+            <button class="pill" data-provider="hbomax">Max</button>
+            <button class="pill" data-provider="appletv">Apple TV+</button>
+            <button class="pill" data-provider="prime">Prime</button>
+            <button class="pill" data-provider="hulu">Hulu</button>
+            <button class="pill" data-provider="crunchyroll">Crunchyroll</button>
+            <button class="pill" data-provider="free">Free</button>
+          </div>
+
+          <div class="search-sort">
+            <div class="media-rocker" id="newMediaRocker" title="Filter Movies or Series (none selected = Both)">
+              <button type="button" class="media-rocker-btn" data-mtype="movie">Movies</button>
+              <span class="rocker-div" aria-hidden="true"></span>
+              <button type="button" class="media-rocker-btn" data-mtype="tv">Series</button>
+            </div>
+            <select id="newWindow">
+              <option value="6" selected>Last 6 months</option>
+              <option value="12">Last 12 months</option>
+              <option value="24">Last 24 months</option>
+            </select>
+            <select id="newMinRating">
+              <option value="0">Any Rating (All)</option>
+              <option value="6.5">6.5+ (Earlier)</option>
+              <option value="7.2" selected>7.2+ (Earlier)</option>
+              <option value="7.6">7.6+ (Earlier)</option>
+              <option value="8.0">8.0+ (Earlier)</option>
+            </select>
+          </div>
+        </div>
+        <p class="helper-note">Shows all fresh drops from the last <strong>7 days</strong> &amp; <strong>30 days</strong>, then applies your quality filter to earlier releases. Click <strong>Movies</strong> or <strong>Series</strong> to narrow (none selected = Both).</p>
+      </section>
+
+      <div class="new-timeline" id="newGrid"></div>
+      <div class="empty-state hidden" id="newEmpty">Loading fresh titles...</div>
+    </main>
+
+    <!-- SEASON TRACKER VIEW -->
+    <main id="view-tracker" class="view">
+      <section class="tracker-head">
+        <div>
+          <h2 class="tracker-title">Returning Series &amp; Upcoming Seasons</h2>
+          <p class="helper-note">Tracks returning series automatically, plus any show you manually pin with <strong>Track</strong> inside its drawer.</p>
+        </div>
+        <button class="btn-primary" id="checkSeasonsBtn">↻ Check TMDB for Updates</button>
+      </section>
+      <section class="tracker-grid" id="trackerGrid"></section>
+      <div class="empty-state hidden" id="trackerEmpty">No returning series tracked yet. Open any TV show and click Track to add it here.</div>
+    </main>
+
+    <!-- EXPANDED CLEAN SEARCH VIEW -->
+    <main id="view-search" class="view">
+      <section class="search-hero">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px;">
+          <h2>Discover &amp; Add</h2>
+          <div class="segmented" id="searchModeTabs">
+            <button class="seg-btn active" data-smode="titles">Titles</button>
+            <button class="seg-btn" data-smode="people">Director / Actor</button>
+            <button class="seg-btn" data-smode="explore">Studio · Language · Indie</button>
+          </div>
+        </div>
+        <p class="helper-note" id="searchSubtitle">Search across all of TMDB to grow your personal library.</p>
+
+        <div id="searchInputSection">
+          <div class="big-search-wrap">
+            <input id="globalSearchInput" type="search" placeholder="Search e.g. Severance, Shōgun, Sicario, Dark..." autocomplete="off" />
+            <button id="globalSearchBtn" class="btn-primary">Search</button>
+          </div>
+          <div class="search-platform-bar" id="searchPlatformBar"></div>
+        </div>
+
+        <div id="exploreControls" class="hidden" style="margin-top:14px;">
+          <div class="explore-row">
+            <span class="drawer-label" style="margin-bottom:6px;">Studio / Network / Indie</span>
+            <div class="search-platform-bar" id="studioChips" style="margin-top:0;"></div>
+          </div>
+          <div class="explore-row" style="margin-top:12px;">
+            <span class="drawer-label" style="margin-bottom:6px;">Language / Country</span>
+            <div class="search-platform-bar" id="langChips" style="margin-top:0;"></div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap;">
+            <select id="exploreType">
+              <option value="movie">Movies</option>
+              <option value="tv">Series</option>
+            </select>
+            <button class="btn-ghost hidden" id="favExploreStudioBtn">☆ Favorite Studio</button>
+            <button class="btn-ghost hidden" id="favExploreCountryBtn">☆ Favorite Country</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="people-grid hidden" id="peopleResultsGrid"></section>
+
+      <div id="searchResultsWrap">
+        <section class="search-group hidden" id="searchGroupPreferred">
+          <div class="search-group-label" id="searchGroupPreferredLabel">On Your Services</div>
+          <div class="poster-grid" id="searchGridPreferred"></div>
+        </section>
+        <section class="search-group hidden" id="searchGroupOther">
+          <div class="search-group-label muted">Other Platforms &amp; Rent / Buy</div>
+          <div class="poster-grid" id="searchGridOther"></div>
+        </section>
+      </div>
+      <div class="empty-state hidden" id="searchEmpty">Type a title above to search TMDB.</div>
+    </main>
+  </div>
+
+  <!-- ANTIGRAVITY / CURSOR-STYLE SETTINGS MODAL -->
+  <div class="modal-backdrop hidden" id="settingsBackdrop"></div>
+  <section class="settings-modal hidden" id="settingsModal" role="dialog" aria-label="TrillFlix Settings">
+    <aside class="settings-nav">
+      <div class="settings-brand">Trill<span>Flix</span></div>
+      <div class="settings-nav-group">Preferences</div>
+      <button class="settings-nav-item active" data-sec="sec-profile">Profile &amp; Favorites</button>
+      <button class="settings-nav-item" data-sec="sec-keys">API Keys <span class="settings-dot hidden" id="keysNavDot"></span></button>
+      <button class="settings-nav-item" data-sec="sec-services">Services &amp; Cutoffs</button>
+      <button class="settings-nav-item" data-sec="sec-themes">Themes &amp; UI</button>
+      <div class="settings-nav-divider"></div>
+      <div class="settings-nav-group">AI &amp; Setup</div>
+      <button class="settings-nav-item" data-sec="sec-copilot">Co-Pilot &amp; Scoring</button>
+      <button class="settings-nav-item" data-sec="sec-skill">Agent Skill Card</button>
+      <button class="settings-nav-item" data-sec="sec-about">About &amp; Reset</button>
+      <div class="settings-attribution">
+        <a class="support-link" href="https://trillionxlabs.com/patron" target="_blank" rel="noreferrer">
+          Built by <strong>TrillionxLabs</strong>
+          <svg class="ext-ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+        <br />
+        <span>Zero deps · BYOK · Free</span>
+      </div>
+    </aside>
+
+    <div class="settings-content" id="settingsScroll">
+      <button class="drawer-close" id="closeSettingsBtn" aria-label="Close settings">×</button>
+
+      <!-- PROFILE & FAVORITES -->
+      <div class="settings-section" id="sec-profile">
+        <h3>Profile &amp; Favorites</h3>
+        <p class="helper-note">Customize who's watching or run separate profiles with independent watchlists, ratings, and themes.</p>
+
+        <div class="key-field">
+          <div class="profile-edit-row">
+            <div class="profile-avatar-lg" id="editAvatarPreview"></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;">
+              <div class="key-row">
+                <input id="editProfileName" type="text" placeholder="Display name (e.g. Alex)" />
+                <button class="btn-primary" id="saveProfileBtn">Save Profile</button>
+              </div>
+              <div class="segmented" id="avatarModeTabs">
+                <button class="seg-btn active" data-amode="icons">Icons</button>
+                <button class="seg-btn" data-amode="emoji">Emoji</button>
+                <button class="seg-btn" data-amode="monogram">Monogram</button>
+                <button class="seg-btn" data-amode="photo">Photo</button>
+              </div>
+              <div class="avatar-picker" id="avatarPicker"></div>
+              <div class="avatar-subpanel hidden" id="avatarEmojiPanel">
+                <div class="avatar-picker" id="emojiPicker"></div>
+                <input id="customEmojiInput" type="text" maxlength="4" placeholder="Or type any emoji..." style="width:155px;margin-top:8px;" />
+              </div>
+              <div class="avatar-subpanel hidden" id="avatarMonoPanel">
+                <div class="key-row" style="align-items:center;">
+                  <input id="customMonoInput" type="text" maxlength="2" placeholder="1–2 letters (e.g. TX)" style="width:170px;text-transform:uppercase;" />
+                  <span class="helper-note" style="font-size:12px;">Leave blank to use your name initials.</span>
+                </div>
+              </div>
+              <div class="avatar-subpanel hidden" id="avatarPhotoPanel">
+                <div class="key-row">
+                  <button class="btn-ghost" id="uploadAvatarBtn" type="button">Upload Photo</button>
+                  <input id="uploadAvatarFile" type="file" accept="image/*" class="hidden" />
+                  <input id="editProfileAvatarUrl" type="text" placeholder="Or paste image URL..." />
+                </div>
+                <span class="helper-note" style="font-size:11.5px;margin-top:4px;display:block;">Uploaded photos are automatically center-cropped &amp; scaled to crisp 128×128.</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid var(--border);flex-wrap:wrap;gap:8px;">
+            <span class="helper-note" id="profileCountLabel">1 profile</span>
+            <div style="display:flex;gap:8px;">
+              <button class="btn-ghost" id="newProfileBtn">+ Add Profile</button>
+              <button class="btn-danger hidden" id="deleteProfileBtn">Delete Profile</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="key-field" id="favSummaryBox">
+          <span class="drawer-label">Favorite Producers, Actors, Studios &amp; Countries</span>
+          <div class="people-chips" id="settingsFavChips"></div>
+        </div>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <!-- API KEYS -->
+      <div class="settings-section" id="sec-keys">
+        <h3>API Keys (BYOK)</h3>
+        <p class="helper-note">Your keys stay 100% local on your machine in <code>settings.json</code> (or your MCP config).</p>
+
+        <div class="key-field" id="tmdbKeyBox">
+          <label class="drawer-label" for="inputTmdbToken">TMDB API Read Access Token (Required)</label>
+          <div class="key-row">
+            <input id="inputTmdbToken" type="password" placeholder="Paste your TMDB Read Access Token" autocomplete="off" />
+            <button class="btn-primary" id="saveKeysBtn">Save</button>
+          </div>
+          <div class="key-status" id="tmdbKeyStatus"></div>
+          <p class="key-tip">
+            Free in 60s: Sign up at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">themoviedb.org/settings/api</a> → choose <strong>Developer</strong> → use <code>http://localhost</code> as App URL → copy the long <strong>API Read Access Token</strong>.
+          </p>
+        </div>
+
+        <div class="key-field" id="omdbKeyBox">
+          <label class="drawer-label" for="inputOmdbKey">OMDb API Key (Optional — IMDb / RT / Metacritic)</label>
+          <div class="key-row">
+            <input id="inputOmdbKey" type="password" placeholder="e.g. a1b2c3d4" autocomplete="off" />
+            <button class="btn-ghost" id="saveOmdbBtn">Save</button>
+          </div>
+          <div class="key-status" id="omdbKeyStatus"></div>
+          <p class="key-tip">
+            Free tier (1,000 req/day): Grab a key at <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noreferrer">omdbapi.com/apikey.aspx</a> and click the activation link in your email.
+          </p>
+        </div>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <!-- SERVICES & DISCOVERY CUTOFFS -->
+      <div class="settings-section" id="sec-services">
+        <h3>Streaming Services, Region &amp; Cutoffs</h3>
+        <p class="helper-note">Search and Handoff prioritize titles available on your services in your region. Adjust rating &amp; vote floors if you want looser discovery.</p>
+        <div class="service-grid" id="settingsServiceGrid"></div>
+
+        <div class="pref-row" style="margin-top:16px;">
+          <div>
+            <div style="font-weight:500;font-size:13.5px;">Streaming Country / Region</div>
+            <div class="helper-note" style="font-size:12px;">Used for live streaming availability, discovery queries, and your AI agent.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="settingWatchRegion" aria-label="Streaming country">
+              <option value="US">United States (US)</option>
+              <option value="CA">Canada (CA)</option>
+              <option value="GB">United Kingdom (GB)</option>
+              <option value="AU">Australia (AU)</option>
+              <option value="DE">Germany (DE)</option>
+              <option value="FR">France (FR)</option>
+              <option value="ES">Spain (ES)</option>
+              <option value="IT">Italy (IT)</option>
+              <option value="NL">Netherlands (NL)</option>
+              <option value="SE">Sweden (SE)</option>
+              <option value="JP">Japan (JP)</option>
+              <option value="KR">South Korea (KR)</option>
+              <option value="BR">Brazil (BR)</option>
+              <option value="MX">Mexico (MX)</option>
+              <option value="IN">India (IN)</option>
+              <option value="SG">Singapore (SG)</option>
+              <option value="NZ">New Zealand (NZ)</option>
+            </select>
+            <button type="button" class="btn-ghost" id="refreshProvidersBtn" style="padding:7px 11px;font-size:12px;">Refresh Library</button>
+          </div>
+        </div>
+
+        <div class="pref-row" style="margin-top:12px;">
+          <div>
+            <div style="font-weight:500;font-size:13.5px;">Discovery Rating &amp; Vote Cutoffs</div>
+            <div class="helper-note" style="font-size:12px;">Used by <em>For You</em> scouting and <em>Newly Added</em> to filter out low-rated filler.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="settingMinRating" aria-label="Minimum rating cutoff">
+              <option value="0">Rating: Off</option>
+              <option value="6.0">6.0+ Rating</option>
+              <option value="6.5">6.5+ Rating</option>
+              <option value="7.0">7.0+ Rating</option>
+              <option value="7.2">7.2+ (Default)</option>
+              <option value="7.5">7.5+ Strict</option>
+              <option value="8.0">8.0+ Prestige</option>
+            </select>
+            <select id="settingMinVotes" aria-label="Minimum vote floor">
+              <option value="0">Votes: Off</option>
+              <option value="100">100+ Votes</option>
+              <option value="300">300+ Votes</option>
+              <option value="500">500+ (Default)</option>
+              <option value="1000">1,000+ Popular</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pref-row" style="margin-top:12px;">
+          <div>
+            <div style="font-weight:500;font-size:13.5px;">For You Feed Preferences</div>
+            <div class="helper-note" style="font-size:12px;">Choose whether For You cards highlight Cast or Crew, and cap feed size (oldest unseen picks auto-prune).</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <div class="segmented" id="forYouCreditsToggle">
+              <button type="button" class="seg-btn active" data-credits="cast">Cast</button>
+              <button type="button" class="seg-btn" data-credits="crew">Crew</button>
+            </div>
+            <select id="settingMaxFeed" aria-label="Max For You feed items">
+              <option value="10">Max 10 picks</option>
+              <option value="15">Max 15 picks</option>
+              <option value="20">Max 20 (Default)</option>
+              <option value="25">Max 25 picks</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <!-- THEMES & UI -->
+      <div class="settings-section" id="sec-themes">
+        <h3>Themes &amp; Appearance</h3>
+        <p class="helper-note">Switch between warm ivory cinema aesthetics or streaming-inspired palettes.</p>
+        <div class="theme-grid" id="themeGrid"></div>
+
+        <div class="appearance-block">
+          <div class="appearance-label">Header icon</div>
+          <div class="brand-icon-tiles" id="brandIconToggle">
+            <button type="button" class="brand-icon-tile active" data-bicon="slushee" aria-pressed="true">
+              <svg class="brand-slushee-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <g class="slush-straw">
+                  <line x1="12.2" y1="13.5" x2="15.1" y2="2.6" stroke-width="1.6"/>
+                  <line x1="15.1" y1="2.6" x2="17.6" y2="2.1" stroke-width="1.5"/>
+                </g>
+                <path d="M6.4 10.6a5.6 5.2 0 0 1 11.2 0" fill="var(--accent-soft)"/>
+                <line x1="5.4" y1="10.6" x2="18.6" y2="10.6" stroke-width="1.5"/>
+                <path d="M6.6 10.6h10.8l-1.35 9.6a1.55 1.55 0 0 1-1.54 1.35H9.49a1.55 1.55 0 0 1-1.54-1.35L6.6 10.6z" fill="var(--bg)" fill-opacity="0.55"/>
+                <path d="M7.6 14.5c1.5-.8 2.9.8 4.4 0s2.9.8 4.4 0" stroke-width="1.15" opacity="0.6"/>
+              </svg>
+              <span>Slushee</span>
+            </button>
+            <button type="button" class="brand-icon-tile" data-bicon="popcorn" aria-pressed="false">
+              <svg class="brand-popcorn-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <g class="pop-kernel pop-k1"><circle cx="8.2" cy="7.8" r="2.15"/></g>
+                <g class="pop-kernel pop-k2"><circle cx="12" cy="6.1" r="2.35"/></g>
+                <g class="pop-kernel pop-k3"><circle cx="15.8" cy="7.8" r="2.15"/></g>
+                <path d="M5.4 10h13.2l-1.55 10.1a1.6 1.6 0 0 1-1.6 1.4H8.55a1.6 1.6 0 0 1-1.6-1.4L5.4 10z" fill="var(--bg)" fill-opacity="0.55"/>
+                <line x1="9.3" y1="10.2" x2="10.05" y2="21.3" stroke-width="1.2" opacity="0.55"/>
+                <line x1="14.7" y1="10.2" x2="13.95" y2="21.3" stroke-width="1.2" opacity="0.55"/>
+              </svg>
+              <span>Popcorn</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="pref-row" style="margin-top:12px;">
+          <div>
+            <div style="font-weight:500;font-size:13.5px;">Card Hover Actions</div>
+            <div class="helper-note" style="font-size:12px;">Switch from full labeled pills to bottom-row themed icon squircles with tooltips.</div>
+          </div>
+          <div class="segmented" id="compactModeToggle">
+            <button class="seg-btn active" data-compact="false">Full Labels</button>
+            <button class="seg-btn" data-compact="true">Icon Squircles</button>
+          </div>
+        </div>
+
+        <div class="appearance-block">
+          <div class="appearance-head">
+            <div class="appearance-label">Corner watermark</div>
+            <button class="btn-ghost" id="bgBlurBtn" type="button">Blur: Off</button>
+          </div>
+          <div class="bg-picker-grid" id="bgPickerGrid"></div>
+          <div class="bg-intensity">
+            <span class="helper-note">Intensity <strong id="bgOpacityVal">40%</strong></span>
+            <input id="bgOpacitySlider" type="range" min="0.04" max="0.55" step="0.02" value="0.40" aria-label="Watermark intensity" />
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <!-- AI CO-PILOT, SPOILER SHIELD & TRILLFLIX SCORING -->
+      <div class="settings-section" id="sec-copilot">
+        <h3>AI Co-Pilot &amp; TrillFlix Scoring</h3>
+        <p class="helper-note">Control spoiler protection when chatting with your AI agent, and manage per-profile TrillFlix Score lens weights.</p>
+
+        <div class="pref-row spoiler-box" style="margin-top:14px;">
+          <div>
+            <div style="font-weight:600;font-size:13.5px;color:var(--gold);">! Spoiler Shield</div>
+            <div class="helper-note" style="font-size:12px;">When ON, your AI agent will never spoil past your logged Season/Episode &amp; watched-as-of date unless you explicitly ask.</div>
+          </div>
+          <div class="segmented" id="spoilerShieldToggle">
+            <button class="seg-btn active" data-spoiler="true">Shield ON</button>
+            <button class="seg-btn" data-spoiler="false">Shield OFF</button>
+          </div>
+        </div>
+
+        <div class="key-field" style="margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <span class="drawer-label" style="margin-bottom:4px;">TrillFlix Score Engine (Per Profile)</span>
+              <div class="helper-note" id="scoringModeLabel" style="font-size:12.5px;">Using Default TrillFlix Score (works out-of-the-box with zero embeddings).</div>
+            </div>
+            <button class="btn-ghost hidden" id="revertScoringBtn">Revert to Default Score</button>
+          </div>
+          <p class="key-tip" style="margin-top:8px;">
+            Ask your AI agent to tune your lens weights (<code>POST /api/scoring/custom</code>) based on your ratings &amp; notes. All weights are validated and clamped so scoring can never break, and you can revert here in one click.
+          </p>
+        </div>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <!-- AGENT SKILL CARD -->
+      <div class="settings-section" id="sec-skill">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <h3>Agent Skill Card (Claude / Cursor / Gemini)</h3>
+          <button class="btn-ghost" id="copySkillBtn">Copy Skill Card</button>
+        </div>
+        <p class="helper-note">Drop this into your workspace's <code>AGENTS.md</code> or <code>SKILL.md</code> so your AI agent shares <code>taste.md</code>, <code>watchlist.json</code>, Co-Pilot focus, and Spoiler Shield.</p>
+        <pre class="skill-code" id="skillCardCode"></pre>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;">
+          <h3 style="margin:0;">TrillFlix MCP</h3>
+          <button class="btn-ghost" id="copyMcpBtn" type="button">Copy MCP Config</button>
+        </div>
+        <p class="helper-note">Add this local server in Claude, Cursor, or Gemini, then restart that app. Most agentic IDEs that support MCP can use the same snippet. It contains no API keys. Keys stay in <code>settings.json</code>.</p>
+        <pre class="skill-code" id="mcpConfigCode"></pre>
+      </div>
+
+      <div class="settings-divider"></div>
+
+      <!-- ABOUT & RESET -->
+      <div class="settings-section" id="sec-about">
+        <h3>About TrillFlix, Privacy &amp; Reset</h3>
+        <p class="helper-note" style="margin-bottom:14px;">
+          <strong>Zero dependencies. Bring Your Own Keys (BYOK). 100% Free &amp; Local.</strong><br />
+          TrillFlix pairs TMDB's live streaming catalog and OMDb ratings with a minimal personal watchlist, TrillFlix Score lenses, QR platform handoff, and a shared JSON brain for your AI agent.
+        </p>
+
+        <div class="privacy-card">
+          <strong>Private &amp; Local-First by Design</strong><br />
+          Your watchlist, ratings, notes, and Co-Pilot history stay strictly on your own device. TrillFlix has no cloud server, no accounts, no analytics, and no ad trackers—we never see, collect, or upload your data, and we never connect to your streaming logins. TMDB and OMDb are queried one-way only to fetch public movie and show info.
+          <div style="margin-top:8px;">
+            Because everything lives locally, backing up your files is up to you. When using an AI assistant (such as Gemini, Claude, or Cursor), your chat messages are processed directly by your chosen AI provider under their Terms of Service and privacy settings—so review or adjust their personalization preferences just as you normally would.
+          </div>
+        </div>
+
+        <div class="pref-row" style="margin-top:14px;">
+          <div>
+            <div style="font-weight:500;font-size:13.5px;">Local Backup &amp; Restore</div>
+            <div class="helper-note" style="font-size:12px;">Download a portable <code>.json</code> backup of all profiles, watchlists &amp; taste notes (API keys are never exported). Importing auto-snapshots first.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <a class="btn-ghost" href="/api/backup/export" download>Export Backup</a>
+            <button type="button" class="btn-ghost" id="importBackupMergeBtn">Import (Merge)</button>
+            <button type="button" class="btn-ghost" id="importBackupReplaceBtn">Import (Replace)</button>
+            <input type="file" id="importBackupFile" accept=".json,application/json" class="hidden" />
+          </div>
+        </div>
+
+        <div class="pref-row" style="margin-top:12px;">
+          <div>
+            <div style="font-weight:500;font-size:13.5px;">Onboarding &amp; Reset</div>
+            <div class="helper-note" style="font-size:12px;">Re-open the guided setup wizard anytime, or reset this profile's library cleanly.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-ghost" id="rerunWizardBtn">Re-run Setup Wizard</button>
+            <button class="btn-danger" id="resetProfileBtn">Reset Library</button>
+          </div>
+        </div>
+
+        <div class="about-footer">
+          <strong>TrillFlix v1.0.0</strong> · Built by
+          <a class="ext-link" href="https://trillionxlabs.com" target="_blank" rel="noreferrer">
+            <strong>TrillionxLabs</strong>
+            <svg class="ext-ico" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          </a>
+          with love · MIT License
+          <div class="legal-note">This product uses the TMDB API and the OMDb API, but is not endorsed or certified by TMDB or OMDb. TrillFlix is a local BYOK client and does not host or stream media.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-STEP FIRST-RUN INIT WIZARD -->
+  <div class="modal-backdrop hidden" id="initBackdrop"></div>
+  <section class="init-modal hidden" id="initModal" role="dialog" aria-label="Welcome to TrillFlix">
+    <div class="init-header">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <img class="init-logo" src="/trillflix-icon-128.png" alt="TrillFlix" />
+        <div>
+          <div class="feed-footer-kicker" style="margin-bottom:2px;">First-Time Setup</div>
+          <h2 class="init-title">Welcome to Trill<span>Flix</span></h2>
+        </div>
+      </div>
+      <div class="init-steps-dots" id="initStepDots">
+        <span class="step-dot active">1</span>
+        <span class="step-dot">2</span>
+        <span class="step-dot">3</span>
+        <span class="step-dot">4</span>
+      </div>
+    </div>
+
+    <div class="init-body">
+      <div class="init-pane active" data-step="1">
+        <h3>Connect your AI agent</h3>
+        <p class="helper-note">Add the local TrillFlix server to Claude, Cursor, Codex, or Gemini, then restart your client once.</p>
+        <div class="segmented mcp-mode-toggle" id="wizMcpMode">
+          <button type="button" class="seg-btn active" data-mcp-mode="prompt">Quick Prompt <span class="seg-rec">Recommended</span></button>
+          <button type="button" class="seg-btn" data-mcp-mode="json">Manual JSON</button>
+        </div>
+        <div class="mcp-drop">
+          <div class="mcp-drop-head">
+            <div class="mcp-drop-meta">
+              <span class="mcp-file" id="wizMcpFileLabel">Prompt</span>
+              <span class="mcp-meta-note">Local only · No API keys</span>
+            </div>
+            <button type="button" class="mcp-copy-btn" id="wizCopyMcpBtn">Copy</button>
+          </div>
+          <pre class="mcp-drop-body" id="wizMcpPrompt"></pre>
+          <pre class="mcp-drop-body hidden" id="wizMcpCode"></pre>
+          <div class="mcp-drop-foot">
+            <div class="mcp-path-row" id="wizPathRow">
+              <span>Server path: <code id="wizInstallPathLabel"></code></span>
+              <button type="button" class="mcp-change-btn" id="wizChangePathBtn">Change</button>
+            </div>
+            <input id="wizInstallDir" class="mcp-path-input hidden" type="text" spellcheck="false" autocomplete="off" aria-label="Install folder" />
+          </div>
+        </div>
+        <p class="mcp-next-hint">After pasting, restart your agent so the TrillFlix tools load, then click Next.</p>
+      </div>
+
+      <div class="init-pane" data-step="2">
+        <h3>Check your free API keys</h3>
+        <p class="helper-note">TrillFlix calls TMDB and OMDb once to confirm the keys work.</p>
+        <p class="helper-note" id="wizKeySourceNote"></p>
+        <div class="key-field" id="wizTmdbBox">
+          <label class="drawer-label">TMDB API Read Access Token (Required)</label>
+          <input id="wizTmdbToken" type="password" placeholder="Paste your long TMDB Read Access Token" style="width:100%;" />
+          <p class="key-tip">Get it free at <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">themoviedb.org/settings/api</a> (choose Developer, URL: <code>http://localhost</code>).</p>
+        </div>
+        <div class="key-field" id="wizOmdbBox">
+          <label class="drawer-label">OMDb API Key (Optional — IMDb, RT &amp; Metacritic)</label>
+          <input id="wizOmdbKey" type="password" placeholder="Paste your OMDb key" style="width:100%;" />
+          <p class="key-tip">Get it free at <a href="https://www.omdbapi.com/apikey.aspx" target="_blank" rel="noreferrer">omdbapi.com/apikey.aspx</a> and click the email activation link.</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap;">
+          <button class="btn-ghost" id="wizTestKeysBtn" type="button">Test keys</button>
+          <div class="key-status" id="wizKeyStatus"></div>
+        </div>
+      </div>
+
+      <div class="init-pane" data-step="3">
+        <h3>Make it yours</h3>
+        <p class="helper-note">Same name, icon, emoji, monogram, and photo choices as Settings.</p>
+        <div class="key-field">
+          <label class="drawer-label">Your Name</label>
+          <input id="wizName" type="text" placeholder="Your name (e.g. Alex)" style="width:100%;" />
+          <div class="profile-edit-row" style="margin-top:12px;">
+            <div class="profile-avatar-lg" id="wizAvatarPreview"></div>
+            <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0;">
+              <div class="segmented" id="wizAvatarModeTabs">
+                <button class="seg-btn active" type="button" data-amode="icons">Icons</button>
+                <button class="seg-btn" type="button" data-amode="emoji">Emoji</button>
+                <button class="seg-btn" type="button" data-amode="monogram">Monogram</button>
+                <button class="seg-btn" type="button" data-amode="photo">Photo</button>
+              </div>
+              <div class="avatar-picker" id="wizAvatarPicker"></div>
+              <div class="avatar-subpanel hidden" id="wizEmojiPanel">
+                <div class="avatar-picker" id="wizEmojiPicker"></div>
+                <input id="wizCustomEmoji" type="text" maxlength="4" placeholder="Or type any emoji..." style="width:155px;margin-top:8px;" />
+              </div>
+              <div class="avatar-subpanel hidden" id="wizMonoPanel">
+                <div class="key-row" style="align-items:center;">
+                  <input id="wizCustomMono" type="text" maxlength="2" placeholder="1–2 letters (e.g. TX)" style="width:170px;text-transform:uppercase;" />
+                  <span class="helper-note" style="font-size:12px;">Leave blank to use your name initials.</span>
+                </div>
+              </div>
+              <div class="avatar-subpanel hidden" id="wizPhotoPanel">
+                <div class="key-row">
+                  <button class="btn-ghost" id="wizUploadBtn" type="button">Upload Photo</button>
+                  <input id="wizUploadFile" type="file" accept="image/*" class="hidden" />
+                </div>
+                <span class="helper-note" style="font-size:11.5px;margin-top:4px;display:block;">Uploaded photos are center-cropped and scaled to 128×128.</span>
+              </div>
+            </div>
+          </div>
+          <input id="wizAvatarUrl" type="hidden" />
+        </div>
+        <div style="margin-top:16px;">
+          <label class="drawer-label">Choose Theme (live preview)</label>
+          <div class="theme-grid" id="wizThemeGrid"></div>
+        </div>
+      </div>
+
+      <div class="init-pane" data-step="4">
+        <h3>Services and favorites</h3>
+        <p class="helper-note">We'll prioritize your services in Search and seed your <code>taste.md</code>.</p>
+        <label class="drawer-label" style="margin-top:12px;">Preferred Streaming Services</label>
+        <div class="service-grid" id="wizServices"></div>
+
+        <label class="drawer-label" style="margin-top:16px;">Hard Bans (strip out slop)</label>
+        <div class="service-grid" id="wizBans"></div>
+
+        <label class="drawer-label" style="margin-top:16px;">3–5 Movies or Shows You Love (comma-separated)</label>
+        <input id="wizAnchors" type="text" placeholder="e.g. Breaking Bad, Severance, Blue Eye Samurai, Arrival" style="width:100%;" />
+        <label class="wiz-desktop-opt">
+          <input id="wizDesktopShortcut" type="checkbox" />
+          <span>
+            Add a TrillFlix shortcut to your Desktop
+            <span class="helper-note">macOS adds an app named TrillFlix. Windows adds a shortcut. Linux adds a launcher. The icon is included, and the name does not show a file extension.</span>
+          </span>
+        </label>
+
+        <div class="wiz-follow-card">
+          <div>
+            <div style="font-weight:600;font-size:13px;color:var(--text);">Built by <span style="color:var(--gold);">@TrillionxLabs</span></div>
+            <div class="helper-note" style="font-size:12px;margin-top:2px;">Independent studio building local-first AI tools, MCP workflows, and clean zero-bloat automation.</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <a class="btn-ghost" href="https://x.com/TrillionxLabs" target="_blank" rel="noreferrer">Follow ↗</a>
+            <a class="btn-ghost" href="https://trillionxlabs.com" target="_blank" rel="noreferrer">Site ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="init-footer">
+      <button class="btn-ghost wiz-skip" id="wizSkipBtn">Skip Setup</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-ghost hidden" id="wizBackBtn">← Back</button>
+        <button class="btn-primary" id="wizNextBtn">Next →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- WATCH HANDOFF QR MODAL -->
+  <div class="modal-backdrop hidden" id="handoffBackdrop"></div>
+  <section class="handoff-modal hidden" id="handoffModal" role="dialog" aria-label="Watch Handoff">
+    <div class="handoff-head">
+      <div class="handoff-head-text">
+        <div class="handoff-kicker">HANDOFF:</div>
+        <h3 class="handoff-title" id="handoffTitle">Watch Now</h3>
+      </div>
+      <button class="drawer-close" id="closeHandoffBtn" style="position:static;flex-shrink:0;" aria-label="Close">×</button>
+    </div>
+    <div class="handoff-body" id="handoffBody"></div>
+  </section>
+
+  <!-- CINEMA TRAILER LIGHTBOX MODAL -->
+  <div class="modal-backdrop hidden" id="trailerBackdrop"></div>
+  <section class="trailer-modal hidden" id="trailerModal" role="dialog" aria-label="Trailer Player">
+    <div class="trailer-modal-head">
+      <span class="trailer-modal-title" id="trailerModalTitle">Trailer</span>
+      <button class="drawer-close" id="closeTrailerModalBtn" style="position:static;" aria-label="Close trailer">×</button>
+    </div>
+    <div class="trailer-modal-frame" id="trailerModalFrame"></div>
+  </section>
+
+  <!-- DETAIL & FEEDBACK DRAWER -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer hidden" id="detailDrawer" aria-hidden="true">
+    <button class="drawer-back" id="drawerClose" title="Back (← or Esc)" aria-label="Back">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+    </button>
+    <div id="drawerContent"></div>
+  </aside>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="/qr.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+---
+description: TrillFlix workspace rules for recommendations, Co-Pilot, spoilers, and the local MCP
+alwaysApply: true
+---
+
+# TrillFlix Workspace Rules (TrillionxLabs)
+
+1. TrillFlix must be running at http://127.0.0.1:4310. If the trillflix MCP is connected, call agent_brief first. It includes taste.md, region, cutoffs, spoiler shield, and doNotRecommendKeys. Otherwise read taste.md AND fetch GET http://127.0.0.1:4310/api/agent/brief. The connector follows the port recorded in `.trillflix.port` (this app is on 4310).
+   - Respect status (feed, queue, watching, seen, dropped), ratings, notes, and handoffHistory.
+   - Never re-recommend titles in doNotRecommendKeys (seen or dropped).
+2. Respect Co-Pilot Focus & Spoiler Shield:
+   - Check copilotFocus for the active title. Use discretion: if the user asks an unrelated question or wants general picks, answer naturally instead of forcing the active Co-Pilot title into unrelated topics.
+   - When spoilerShield is ON, NEVER spoil past watchedSeasons / watchedEpisode / watchedAsOf unless explicitly overridden.
+3. Verify live streaming availability with the TrillFlix MCP search or discover_new tools (TMDB provider data) for the configured watchRegion (default US). Never guess from memory. Optional raw catalog MCP: npx -y tmdb-mcp, keys only in that process env.
+4. Enforce configured minRatingCutoff / minVotesCutoff, maxFeedItems (default 20 — prepend new picks, oldest unseen feed picks auto-prune), and Hard Bans in taste.md. You can also customize the 4 flanking Mix Footer presets via POST /api/settings (scoutPresets).
+5. Safe TrillFlix Score Tuning: tune per-profile lens weights via POST /api/scoring/custom (weights clamped 0–2.0; user can revert anytime).
+6. When the user rates, skips, finishes, or names a ban or a loved title, call taste, then update_taste with the full Markdown. Keep Hard Bans, Loved, Mood / Preferences, and Already Seen unless that section is the one being changed.
+7. User-Mode Safety Guardrail: ONLY update user data (taste.md, watchlist.json, settings.json, profiles/*) or call local http://127.0.0.1:4310/api/* endpoints. NEVER modify app source code (server.mjs, lib/*, public/*, mcp/*) unless the user explicitly asks for code changes.

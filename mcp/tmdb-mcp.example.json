@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "tmdb": {
+      "command": "npx",
+      "args": ["-y", "tmdb-mcp"],
+      "env": {
+        "TMDB_API_TOKEN": "PASTE_THE_SAME_TMDB_READ_ACCESS_TOKEN_YOU_SAVED_IN_TRILLFLIX",
+        "OMDB_API_KEY": "PASTE_THE_SAME_OMDB_KEY_OR_LEAVE_BLANK",
+        "TMDB_LANGUAGE": "en-US",
+        "TMDB_REGION": "US"
+      }
+    }
+  }
+}
