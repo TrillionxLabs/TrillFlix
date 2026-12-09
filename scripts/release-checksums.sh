@@ -15,6 +15,7 @@ FILES=(
   "lib/scoring.mjs"
   "lib/storage.mjs"
   "lib/tmdb.mjs"
+  "lib/launcher.mjs"
   "public/index.html"
   "public/styles.css"
   "public/app.js"
